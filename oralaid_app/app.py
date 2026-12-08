@@ -2,6 +2,7 @@
 OralAID — Flask Application
 Port: 5000
 """
+import secrets
 import os, json, uuid, datetime, base64, io, threading, time
 from functools import wraps
 import numpy as np
@@ -55,7 +56,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(BASE_DIR, '..'))
 
 app.config.update(
-    SECRET_KEY=os.environ.get('SECRET_KEY', 'oralaid-secret-2024'),
+    SECRET_KEY=os.environ.get('SECRET_KEY') or secrets.token_urlsafe(48),
     SQLALCHEMY_DATABASE_URI=os.environ.get('DATABASE_URL', 'sqlite:///oralaid.db'),
     SQLALCHEMY_TRACK_MODIFICATIONS=False,
     UPLOAD_FOLDER=os.environ.get('UPLOAD_FOLDER', os.path.join(BASE_DIR, 'uploads')),

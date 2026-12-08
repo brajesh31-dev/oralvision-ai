@@ -27,6 +27,7 @@ tool/**/results/
 /get_dataset.py
 /deploy/oracle/
 /.github/workflows/deploy.yml
+/.github/workflows/load-test.yml
 
 
 *.ipynb_checkpoints/

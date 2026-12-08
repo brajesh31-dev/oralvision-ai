@@ -119,9 +119,9 @@ const AUTH_LOGIN = `curl -X POST ${BASE}/api/auth/login \\
   -H "Content-Type: application/json" \\
   -d '{"email":"you@clinic.org","password":"..."}'
 
-# => { "token": "eyJhbGciOi...", "user": { ... } }
+# Set ORALVISION_TOKEN to the token from the login response.
 
-curl ${BASE}/api/cases -H "Authorization: Bearer eyJhbGciOi..."`;
+curl ${BASE}/api/cases -H "Authorization: Bearer $ORALVISION_TOKEN"`;
 
 const AUTH_KEY = `curl ${BASE}/api/cases -H "X-API-Key: oak_..."`;
 

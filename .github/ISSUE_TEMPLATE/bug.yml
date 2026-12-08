@@ -1,0 +1,16 @@
+name: Bug report
+description: Report reproducible software behavior using synthetic data
+body:
+  - type: input
+    id: revision
+    attributes:
+      label: Version or commit SHA
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps and expected behavior
+      description: Use synthetic data. Omit medical records, credentials and signed file URLs.
+    validations:
+      required: true
