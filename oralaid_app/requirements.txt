@@ -32,7 +32,7 @@ SQLAlchemy==2.0.21
 psycopg2-binary==2.9.9
 
 # Monitoring
-prometheus-client==0.17.1
+prometheus-client==0.26.0
 
 # Security
 cryptography==41.0.4
