@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this software in research, cite the current revision."
+title: "OralVision AI"
+type: software
+authors:
+  - family-names: Kumar
+    given-names: Brajesh
+repository-code: "https://github.com/brajesh31-dev/oralvision-ai"

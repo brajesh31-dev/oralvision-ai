@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" rx="24" fill="#081325"/>
+  <path d="M70 470H1130M70 485H1130" stroke="#2a4562"/>
+  <text x="85" y="238" fill="#eff6ff" font-family="system-ui,sans-serif" font-size="105" font-weight="750">OralVision AI</text>
+  <text x="91" y="326" fill="#67e8d4" font-family="system-ui,sans-serif" font-size="40">Intelligent Screening. Explainable Insights.</text>
+  <text x="91" y="535" fill="#b0c5dd" font-family="system-ui,sans-serif" font-size="24">MEDICAL IMAGING RESEARCH</text>
+</svg>

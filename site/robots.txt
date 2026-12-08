@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /oralvision-ai/app/
+Disallow: /oralvision-ai/files/
+Sitemap: https://brajesh31-dev.github.io/oralvision-ai/sitemap.xml

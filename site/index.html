@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OralVision AI | Explainable medical imaging research</title>
+  <meta name="description" content="Explore OralVision AI, Brajesh Kumar's explainable AI engineering project for intraoral image research.">
+  <link rel="canonical" href="https://brajesh31-dev.github.io/oralvision-ai/">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="OralVision AI">
+  <meta property="og:description" content="Intelligent Screening. Explainable Insights.">
+  <meta property="og:url" content="https://brajesh31-dev.github.io/oralvision-ai/">
+  <meta property="og:image" content="https://brajesh31-dev.github.io/oralvision-ai/banner.svg">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"OralVision AI","codeRepository":"https://github.com/brajesh31-dev/oralvision-ai","author":{"@type":"Person","name":"Brajesh Kumar","url":"https://brajesh31.com"}}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap bar">
+    <a class="brand" href="./"><img src="logo.svg" alt="" width="36" height="36">OralVision AI</a>
+    <nav aria-label="Primary"><a href="#pipeline">Technology</a><a href="#research">Research</a><a href="#setup">Setup</a></nav>
+  </header>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div><p class="eyebrow">Medical imaging research</p><h1 id="title">Intelligent Screening.<br><span>Explainable Insights.</span></h1>
+      <p class="intro">Explore how experimental computer vision analyzes intraoral images, highlights regions that influence a model score, and supports structured research review.</p>
+      <div class="actions"><a class="button" href="#pipeline">Explore the pipeline</a><a href="https://github.com/brajesh31-dev/oralvision-ai">View source on GitHub</a></div></div>
+      <img class="hero-mark" src="logo.svg" width="280" height="280" alt="">
+    </section>
+    <p class="notice">This static site does not run inference or accept uploads. A low experimental score does not rule out cancer. Seek professional assessment for oral health concerns.</p>
+    <section id="pipeline">
+      <h2>From image to research case</h2>
+      <div class="cards">
+        <article><h3>Check acquisition</h3><p>FastAPI checks upload format, dimensions and basic image quality before inference.</p></article>
+        <article><h3>Compare model views</h3><p>EfficientNet-B4 averages experimental scores from six views across two resolutions.</p></article>
+        <article><h3>Inspect the explanation</h3><p>Grad-CAM highlights model attention. LIME estimates the effect of superpixels. GrabCut produces weak localization outlines.</p></article>
+      </div>
+    </section>
+    <section id="research">
+      <h2>Research and limitations</h2>
+      <p>The inherited study summary reports internal results with possible training-data overlap. An independent evaluation has yet to be reproduced. Explanations show model behavior and have no established accuracy as lesion boundaries.</p>
+      <a href="https://github.com/brajesh31-dev/oralvision-ai/blob/main/MODEL_CARD.md">Read the model card</a>
+    </section>
+    <section id="setup">
+      <h2>Run the application locally</h2>
+      <p>The research application uses React and FastAPI. Start with SQLite and synthetic fixtures. Model inference requires an approved SHA-256-verified checkpoint.</p>
+      <a href="https://github.com/brajesh31-dev/oralvision-ai#quick-start">Installation guide</a> · <a href="https://github.com/brajesh31-dev/oralvision-ai/releases">Releases</a>
+    </section>
+  </main>
+  <footer class="wrap bar"><span>Maintained by Brajesh Kumar</span><a href="https://brajesh31.com">Maintainer portfolio</a></footer>
+</body>
+</html>
