@@ -10,7 +10,7 @@ torchvision==0.15.2
 
 # Computer Vision and Image Processing
 opencv-python-headless==4.8.1.78
-Pillow==10.0.1
+Pillow==13.0.0
 scikit-image==0.21.0
 
 # Data Science
