@@ -3,7 +3,7 @@
 //   sitemap.xml with the public routes, stamped with the build date
 // Keeping this in a script lets the backend origin come from an env var,
 // which netlify.toml redirects cannot read.
-import { writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const dist = new URL("../dist/", import.meta.url);
 const site = (process.env.SITE_URL || process.env.URL || "").replace(/\/$/, "");
@@ -35,3 +35,23 @@ ${routes.map(([p, pr, f]) => `  <url><loc>${site}${p}</loc><lastmod>${today}</la
 `;
 if (site) writeFileSync(new URL("sitemap.xml", dist), sitemap);
 console.log(`[postbuild] wrote _redirects${site ? " and sitemap.xml" : ""}`);
+
+if (process.env.VITE_STATIC_PREVIEW === "true") {
+  const index = readFileSync(new URL("index.html", dist), "utf8");
+  for (const [route] of routes) {
+    if (route === "/") continue;
+    const directory = new URL(`.${route}/`, dist);
+    mkdirSync(directory, { recursive: true });
+    writeFileSync(new URL("index.html", directory), index.replaceAll(
+      `${site}/"`, `${site}${route}/"`,
+    ));
+  }
+  writeFileSync(new URL("404.html", dist), index.replace(
+    "</head>", '<meta name="robots" content="noindex">\n</head>',
+  ));
+  const manifest = new URL("site.webmanifest", dist);
+  const metadata = JSON.parse(readFileSync(manifest, "utf8"));
+  metadata.start_url = "./";
+  metadata.icons.forEach((icon) => { icon.src = icon.src.replace(/^\//, "./"); });
+  writeFileSync(manifest, JSON.stringify(metadata, null, 2));
+}

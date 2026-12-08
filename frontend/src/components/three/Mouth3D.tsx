@@ -211,7 +211,7 @@ export default function Mouth3D({ value, onChange, counts, className }: {
 
   return (
     <div ref={host} className={className} style={{ position: "relative" }}>
-      <img src="/mouth-3d-poster.webp" alt="" aria-hidden decoding="async"
+      <img src={`${import.meta.env.BASE_URL}mouth-3d-poster.webp`} alt="" aria-hidden decoding="async"
         className="pointer-events-none absolute inset-0 h-full w-full object-contain transition-opacity duration-700"
         style={{ opacity: ready ? 0 : 1 }} />
       <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-lg border border-line bg-bg/70 px-2.5 py-1 text-xs backdrop-blur">

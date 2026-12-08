@@ -171,6 +171,11 @@ export default function SiteLayout() {
       <ScrollProgress />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
       <Header />
+      {import.meta.env.VITE_STATIC_PREVIEW === "true" && (
+        <p className="container py-3 text-center text-sm text-muted">
+          GitHub Pages preview. Accounts and image analysis require a running backend.
+        </p>
+      )}
       <main id="main" className="flex-1"><Outlet /></main>
       <Footer />
     </div>

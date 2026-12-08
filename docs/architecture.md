@@ -7,7 +7,7 @@
 | Inference | `oralaid_app/inference/` | EfficientNet-B4, multi-scale views, Grad-CAM, LIME-style perturbation and GrabCut |
 | Active deployment | `deploy/Dockerfile`, `deploy/docker-compose.yml` | One image serves the UI and API, with optional PostgreSQL and HTTPS through Caddy |
 | Research archive | `src/`, `tool/`, `oral_cancer_detection/`, legacy Flask entry points | Historical training, annotation, and desktop experiments retain their existing structure. Audit their dependencies before running |
-| Static publication | `site/` | Static research overview with no account or image collection |
+| Static publication | `frontend/`, `site/` | GitHub Pages serves the public React frontend. The prerelease archive contains the standalone overview from `site/`. |
 
 ```mermaid
 flowchart LR

@@ -7,6 +7,7 @@ type Status = "checking" | "online" | "offline";
 let cached: Promise<Status> | null = null;
 
 export function checkBackend(): Promise<Status> {
+  if (import.meta.env.VITE_STATIC_PREVIEW === "true") return Promise.resolve("offline");
   if (!cached) {
     cached = fetch(`${API_BASE}/api/health`, { headers: { Accept: "application/json" } })
       .then(async (r) => {

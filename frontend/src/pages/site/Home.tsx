@@ -632,7 +632,13 @@ export default function Home() {
       <BuiltWith />
       <MetricsStrip />
       <HowItWorks />
-      <LiveDemo />
+      {import.meta.env.VITE_STATIC_PREVIEW === "true" ? (
+        <section id="demo" className="container py-16">
+          <h2 className="text-2xl font-semibold">Try the research application</h2>
+          <p className="mt-3 text-muted">Run OralVision AI locally with a verified checkpoint to analyze images.</p>
+          <Link to="/docs" className="mt-4 inline-block text-brand underline">View setup instructions</Link>
+        </section>
+      ) : <LiveDemo />}
       <Explainability />
       <Site3DShowcase />
       <Features />

@@ -6,9 +6,18 @@ const respond = (status: number, body: unknown) =>
 afterEach(() => {
   tokenStore.set(null);
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe("api client", () => {
+  it("does not send requests from the static preview", async () => {
+    vi.stubEnv("VITE_STATIC_PREVIEW", "true");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(api.health()).rejects.toMatchObject({ status: 503 });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("sends the bearer token", async () => {
     tokenStore.set("abc");
     const fetchMock = respond(200, { status: "ok" });

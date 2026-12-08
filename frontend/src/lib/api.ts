@@ -163,6 +163,9 @@ export function fileUrl(path?: string | null) {
 }
 
 async function request<T>(path: string, { raw, ...init }: RequestInit & { raw?: boolean } = {}): Promise<T> {
+  if (import.meta.env.VITE_STATIC_PREVIEW === "true") {
+    throw new ApiError(503, "This preview requires a separate backend for accounts and analysis.");
+  }
   const headers = new Headers(init.headers);
   const token = tokenStore.get();
   if (token) headers.set("Authorization", `Bearer ${token}`);

@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
           <p className="mt-3 text-muted">Reload to try again. If it keeps happening, the service may be temporarily unavailable.</p>
           <div className="mt-6 flex justify-center gap-3">
             <button onClick={() => location.reload()} className="rounded-xl bg-ink px-5 py-2.5 text-sm font-medium text-bg">Reload</button>
-            <a href="/" className="rounded-xl border border-line px-5 py-2.5 text-sm font-medium">Home</a>
+            <a href={import.meta.env.BASE_URL} className="rounded-xl border border-line px-5 py-2.5 text-sm font-medium">Home</a>
           </div>
         </div>
       </div>

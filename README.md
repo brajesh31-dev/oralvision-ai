@@ -16,7 +16,7 @@ OralVision AI is an explainable AI research platform for intraoral images. It co
 
 | Where | What you can do |
 | --- | --- |
-| [Live GitHub Pages site](https://brajesh31-dev.github.io/oralvision-ai/) | Read about the technology, research limitations, and installation. The website serves static content and collects no uploads. |
+| [Live GitHub Pages site](https://brajesh31-dev.github.io/oralvision-ai/) | Browse the React website, including its platform, models, and documentation pages. Accounts and image analysis require a running backend. |
 | Local research application | Register an account, manage research cases and records, and explore anatomical maps, reports, and reviewer feedback. Image analysis requires a verified checkpoint. |
 | [GitHub prerelease](https://github.com/brajesh31-dev/oralvision-ai/releases/tag/v1.0.0-rc.1) | Download the static site archive and its SHA-256 checksum. |
 
@@ -49,7 +49,7 @@ flowchart LR
 
 | Path | Purpose |
 | --- | --- |
-| [site/](site/) | Static GitHub Pages website |
+| [site/](site/) | Standalone static overview included in the research preview archive |
 | [frontend/](frontend/) | React and TypeScript research application |
 | [oralaid_app/app_fastapi.py](oralaid_app/app_fastapi.py) | API, authentication, case workflows, and database access |
 | [oralaid_app/inference/](oralaid_app/inference/) | Image preprocessing, checkpoint verification, inference, explanation, and evaluation |
@@ -132,7 +132,7 @@ From `frontend/`, run `npm test`, `npm run typecheck`, and `npm run build`. The 
 
 ## Deployment
 
-**GitHub Pages** publishes [site/](site/) through the [Pages workflow](.github/workflows/pages.yml). The React research app, FastAPI, PostgreSQL, and inference run separately. The public site is available at [brajesh31-dev.github.io/oralvision-ai](https://brajesh31-dev.github.io/oralvision-ai/).
+**GitHub Pages** builds [frontend/](frontend/) through the [Pages workflow](.github/workflows/pages.yml). The deployment serves the public React site at [brajesh31-dev.github.io/oralvision-ai](https://brajesh31-dev.github.io/oralvision-ai/). Run FastAPI and a verified checkpoint separately to use accounts and inference.
 
 **Docker** packages the API and built React app together. The [deployment guide](docs/architecture.md#api-and-deployment) covers the Docker image, Compose configuration, Caddy HTTPS, secrets, and storage.
 
