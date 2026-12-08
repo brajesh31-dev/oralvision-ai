@@ -36,19 +36,19 @@ ${routes.map(([p, pr, f]) => `  <url><loc>${site}${p}</loc><lastmod>${today}</la
 if (site) writeFileSync(new URL("sitemap.xml", dist), sitemap);
 console.log(`[postbuild] wrote _redirects${site ? " and sitemap.xml" : ""}`);
 
-if (process.env.VITE_STATIC_PREVIEW === "true") {
+if (process.env.VITE_PUBLIC_BASE && process.env.VITE_PUBLIC_BASE !== "/") {
   const index = readFileSync(new URL("index.html", dist), "utf8");
-  for (const [route] of routes) {
-    if (route === "/") continue;
+  const publicRoutes = routes.map(([route]) => route).filter((route) => route !== "/");
+  const privateRoutes = new Set(["/login", "/register", "/app", "/app/new", "/app/cases", "/app/patients", "/app/settings"]);
+  const privateIndex = index.replace("</head>", '<meta name="robots" content="noindex">\n</head>');
+  for (const route of [...publicRoutes, ...privateRoutes]) {
     const directory = new URL(`.${route}/`, dist);
     mkdirSync(directory, { recursive: true });
-    writeFileSync(new URL("index.html", directory), index.replaceAll(
+    writeFileSync(new URL("index.html", directory), (privateRoutes.has(route) ? privateIndex : index).replaceAll(
       `${site}/"`, `${site}${route}/"`,
     ));
   }
-  writeFileSync(new URL("404.html", dist), index.replace(
-    "</head>", '<meta name="robots" content="noindex">\n</head>',
-  ));
+  writeFileSync(new URL("404.html", dist), privateIndex);
   const manifest = new URL("site.webmanifest", dist);
   const metadata = JSON.parse(readFileSync(manifest, "utf8"));
   metadata.start_url = "./";

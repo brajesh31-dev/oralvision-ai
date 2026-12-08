@@ -35,3 +35,11 @@ docker run --rm -p 127.0.0.1:8000:8000 --env-file .env oralvision-ai
 ```
 
 Set a unique `ORALAID_SECRET_KEY` of at least 32 characters in `.env` before startup. Configure `DATABASE_URL` and explicit `ORALAID_CORS_ORIGINS` where required. For HTTPS and persistent storage, copy `deploy/.env.example` to `deploy/.env`, provide current deployment values, then run `docker compose -f deploy/docker-compose.yml --env-file deploy/.env up --build`. Verify `/api/health` and `/api/ready` before exposing an instance. Back up and validate both databases and image storage before an upgrade.
+
+### Connect GitHub Pages to the backend
+
+1. Run the FastAPI service on an HTTPS host using the Docker deployment above. Set `ORALAID_CORS_ORIGINS=https://brajesh31-dev.github.io` on the backend. The browser origin excludes the repository path.
+2. Verify that `/api/health` and `/api/ready` return JSON at the API origin. Check `model_ready` separately to verify inference availability.
+3. Set the GitHub Actions repository variable `ORALVISION_API_URL` to the backend's HTTPS origin, then rerun the GitHub Pages workflow. The public frontend calls the original FastAPI endpoints directly. Without that variable, Pages serves the public preview.
+
+The API origin is public build configuration. Keep secrets and database credentials only on the backend.

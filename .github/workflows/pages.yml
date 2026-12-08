@@ -31,9 +31,19 @@ jobs:
         working-directory: frontend
         env:
           VITE_PUBLIC_BASE: /oralvision-ai/
-          VITE_STATIC_PREVIEW: "true"
+          VITE_API_URL: ${{ vars.ORALVISION_API_URL }}
+          VITE_STATIC_PREVIEW: ${{ vars.ORALVISION_API_URL == '' && 'true' || 'false' }}
           SITE_URL: https://brajesh31-dev.github.io/oralvision-ai
         run: |
+          node --input-type=module -e '
+            const value = process.env.VITE_API_URL;
+            if (value) {
+              const url = new URL(value);
+              if (url.protocol !== "https:" || ![url.origin, url.origin + "/"].includes(value)) {
+                throw new Error("ORALVISION_API_URL must be an HTTPS origin.");
+              }
+            }
+          '
           npm ci
           npm run build
       - uses: actions/upload-pages-artifact@v4

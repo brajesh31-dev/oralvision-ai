@@ -132,7 +132,7 @@ From `frontend/`, run `npm test`, `npm run typecheck`, and `npm run build`. The 
 
 ## Deployment
 
-**GitHub Pages** builds [frontend/](frontend/) through the [Pages workflow](.github/workflows/pages.yml). The deployment serves the public React site at [brajesh31-dev.github.io/oralvision-ai](https://brajesh31-dev.github.io/oralvision-ai/). Run FastAPI and a verified checkpoint separately to use accounts and inference.
+**GitHub Pages** builds [frontend/](frontend/) through the [Pages workflow](.github/workflows/pages.yml). The deployment serves the public React site at [brajesh31-dev.github.io/oralvision-ai](https://brajesh31-dev.github.io/oralvision-ai/). See [how to connect a hosted FastAPI instance](docs/architecture.md#connect-github-pages-to-the-backend) for accounts and inference.
 
 **Docker** packages the API and built React app together. The [deployment guide](docs/architecture.md#api-and-deployment) covers the Docker image, Compose configuration, Caddy HTTPS, secrets, and storage.
 

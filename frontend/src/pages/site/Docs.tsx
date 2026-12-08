@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 import { Badge, Button } from "@/components/ui";
 import { CodeBlock, CodeTabs } from "@/components/site/CodeBlock";
 
-const BASE = import.meta.env.VITE_STATIC_PREVIEW === "true"
+const BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || (import.meta.env.VITE_STATIC_PREVIEW === "true"
   ? "http://localhost:8000"
-  : import.meta.env.VITE_SITE_URL || window.location.origin;
+  : import.meta.env.VITE_SITE_URL || window.location.origin);
 
 const TOC = [
   { id: "overview", label: "Overview" },
