@@ -47,7 +47,7 @@ jobs:
           '
           npm ci
           npm run build
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/dist
       - name: Wait for the Pages artifact to become visible
