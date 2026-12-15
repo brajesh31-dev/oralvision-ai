@@ -40,6 +40,22 @@ jobs:
       - run: bandit -r oralaid_app/app_fastapi.py oralaid_app/security.py oralaid_app/inference -ll
       - run: pip-audit --progress-spinner off
       - run: pip-audit -r oralaid_app/requirements-api.txt --no-deps --disable-pip --progress-spinner off
+  archived-interface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Verify the retired local interface without a model or data
+        working-directory: oral_cancer_detection
+        run: |
+          python -m venv "$RUNNER_TEMP/oral-archive"
+          "$RUNNER_TEMP/oral-archive/bin/python" -m pip install --only-binary=:all: -r requirements.txt
+          "$RUNNER_TEMP/oral-archive/bin/python" -m unittest test_archive.py
   secrets:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
