@@ -1057,7 +1057,7 @@ async def get_file(request: Request, name: str, exp: int = 0, sig: str = ""):
     if not sec.verify_file(name, exp, sig):
         raise HTTPException(403, "Link expired")
     response = await _private_results.get_response(name, request.scope)
-    response.headers["Cache-Control"] = "private, max-age=3600"
+    response.headers["Cache-Control"] = "no-store"
     return response
 
 
