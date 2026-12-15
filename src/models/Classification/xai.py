@@ -163,8 +163,7 @@ class ImprovedOralCancerDataset(Dataset):
                 valid_indices.append(idx)
             else:
                 missing_count += 1
-                if missing_count <= 5:  # Show first 5 missing files
-                    print(f" Missing: {img_path}")
+
         
         if missing_count > 0:
             print(f"⚠️  Found {missing_count} missing images, filtering them out")
@@ -209,7 +208,7 @@ class ImprovedOralCancerDataset(Dataset):
             return image, label
             
         except Exception as e:
-            print(f"❌ Error loading {img_path}: {e}")
+            print("An image could not be loaded")
             # Create a dummy image instead of failing
             dummy_image = np.zeros((config.IMAGE_SIZE, config.IMAGE_SIZE, 3), dtype=np.uint8)
             if self.transform:
