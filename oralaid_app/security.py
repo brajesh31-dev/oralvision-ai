@@ -18,8 +18,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 log = logging.getLogger("oralaid.security")
 
+HAS_PERSISTENT_SECRET = bool(os.environ.get("ORALAID_SECRET_KEY"))
 SECRET_KEY = os.environ.get("ORALAID_SECRET_KEY") or secrets.token_urlsafe(48)
-if not os.environ.get("ORALAID_SECRET_KEY"):
+if not HAS_PERSISTENT_SECRET:
     log.warning("ORALAID_SECRET_KEY not set; using an ephemeral key (sessions reset on restart)")
 
 ALGORITHM = "HS256"
@@ -81,12 +82,18 @@ def decode_token(token: str) -> dict:
 # ── API keys ───────────────────────────────────────────────────────────────
 
 def new_api_key():
-    """Returns (plaintext, prefix, sha256). Only the hash is stored."""
+    """Return (plaintext, display prefix, keyed digest); never store the plaintext."""
     raw = API_KEY_PREFIX + secrets.token_urlsafe(32)
-    return raw, raw[:12], hashlib.sha256(raw.encode()).hexdigest()
+    return raw, raw[:12], hash_api_key(raw)
 
 
 def hash_api_key(raw: str) -> str:
+    message = ("oralvision-key:v1:" + raw).encode()
+    return "h1:" + hmac.new(SECRET_KEY.encode(), message, hashlib.sha256).hexdigest()
+
+
+def legacy_api_key_digest(raw: str) -> str:
+    """Compatibility lookup for pre-HMAC random keys; never used for new storage."""
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
