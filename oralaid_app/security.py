@@ -10,6 +10,7 @@ import secrets
 import time
 from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
+from threading import BoundedSemaphore
 
 import jwt
 from fastapi import HTTPException, Request
@@ -87,9 +88,26 @@ def new_api_key():
     return raw, raw[:12], hash_api_key(raw)
 
 
+_key_derivation_slots = BoundedSemaphore(4)
+
+
 def hash_api_key(raw: str) -> str:
-    message = ("oralvision-key:v1:" + raw).encode()
-    return "h1:" + hmac.digest(SECRET_KEY.encode(), message, "sha256").hex()
+    """Derive a versioned, service-bound digest with bounded CPU and memory use."""
+    if not _key_derivation_slots.acquire(blocking=False):
+        raise HTTPException(503, "API key verification is busy. Please retry shortly.")
+    try:
+        digest = hashlib.scrypt(
+            raw.encode(),
+            salt=b"oralvision-api-key:v2:" + SECRET_KEY.encode(),
+            n=2 ** 14,
+            r=8,
+            p=2,
+            maxmem=32 * 1024 * 1024,
+            dklen=32,
+        )
+        return "s2:" + digest.hex()
+    finally:
+        _key_derivation_slots.release()
 
 
 def legacy_api_key_digest(raw: str) -> str:
