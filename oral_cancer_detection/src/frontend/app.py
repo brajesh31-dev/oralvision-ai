@@ -1,25 +1,30 @@
-from flask import Flask, request, jsonify, send_from_directory
-import os
+"""Loopback-only historical interface; no uploads or inference."""
+from pathlib import Path
 
-app = Flask(__name__)
+from flask import Flask, abort, jsonify, send_from_directory
 
-@app.route('/')
+ROOT = Path(__file__).resolve().parent
+ASSETS = frozenset({"styles.css"})
+app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+
+
+@app.get("/")
 def index():
-    return send_from_directory('.', 'index.html')
+    return send_from_directory(ROOT, "index.html")
 
-@app.route('/static/<path:path>')
-def static_files(path):
-    return send_from_directory('.', path)
 
-@app.route('/predict', methods=['POST'])
+@app.get("/static/<path:asset>")
+def static_files(asset):
+    if asset not in ASSETS:
+        abort(404)
+    return send_from_directory(ROOT, asset)
+
+
+@app.post("/predict")
 def predict():
-    if 'file' not in request.files:
-        return jsonify({'error': 'No file uploaded'}), 400
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({'error': 'No file selected'}), 400
-    return jsonify({'result': 'Normal', 'confidence': 0.95})
+    return jsonify(error="This archived interface accepts no images and performs no analysis."), 410
 
-if __name__ == '__main__':
-    print('Server running at http://localhost:5001')
-    app.run(debug=True, host='0.0.0.0', port=5001)
+
+if __name__ == "__main__":
+    app.run(debug=False, host="127.0.0.1", port=5001)
