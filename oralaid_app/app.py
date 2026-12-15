@@ -10,7 +10,7 @@ import torch
 import torchvision.transforms as T
 from PIL import Image
 from flask import (Flask, request, render_template, jsonify, redirect,
-                   url_for, flash, send_from_directory, Response)
+                   url_for, flash, send_from_directory, Response, abort)
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import (LoginManager, UserMixin, login_user, logout_user,
                          login_required, current_user)
@@ -70,6 +70,10 @@ login_manager.login_view = 'login'
 
 @app.before_request
 def check_license():
+    if request.endpoint == 'static':
+        name = (request.view_args or {}).get('filename', '')
+        if name.split('/', 1)[0] == 'annotations':
+            abort(404)
     allowed = {
         'onprem_config', 'static', 'uploaded_file', 'login', 'health_check',
         'prometheus_metrics'
@@ -77,7 +81,9 @@ def check_license():
     if not IS_LICENSE_VALID and request.endpoint not in allowed:
         return "<h3>OralAID License Expired or Invalid</h3><p>Please contact support or activate your server in <a href='/admin/onprem-config'>Admin Config</a>.</p>", 403
 
-for d in [app.config['UPLOAD_FOLDER'], os.path.join(BASE_DIR, 'static/results'), os.path.join(BASE_DIR, 'static/annotations'), os.path.join(BASE_DIR, 'logs')]:
+FEEDBACK_DIR = os.path.join(app.instance_path, 'annotations')
+
+for d in [app.config['UPLOAD_FOLDER'], os.path.join(BASE_DIR, 'static/results'), FEEDBACK_DIR, os.path.join(BASE_DIR, 'logs')]:
     os.makedirs(d, exist_ok=True)
 
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -916,11 +922,11 @@ def save_annotations():
     if not diagnosis_id:
         return jsonify({'error': 'Diagnosis ID required'}), 400
     
-    d = Diagnosis.query.filter_by(diagnosis_id=diagnosis_id).first_or_404()
+    d = Diagnosis.query.filter_by(diagnosis_id=diagnosis_id, clinician_id=current_user.id).first_or_404()
     d.annotation_json = json.dumps(data)
     
-    # Also save to static folder for persistence/retraining
-    ann_file = os.path.join(app.static_folder, 'annotations', f"{diagnosis_id}.json")
+    # Store review data outside the web root, keyed by its database identifier.
+    ann_file = os.path.join(FEEDBACK_DIR, f"{int(d.id)}.json")
     with open(ann_file, 'w') as f:
         json.dump(data, f, indent=2)
         
@@ -930,7 +936,7 @@ def save_annotations():
 @app.route('/feedback/<diagnosis_id>', methods=['POST'])
 @login_required
 def submit_feedback(diagnosis_id):
-    d = Diagnosis.query.filter_by(diagnosis_id=diagnosis_id).first_or_404()
+    d = Diagnosis.query.filter_by(diagnosis_id=diagnosis_id, clinician_id=current_user.id).first_or_404()
     d.doctor_feedback  = request.form.get('feedback')
     d.corrected_label  = request.form.get('corrected_label', '')
     d.clinical_notes   = request.form.get('clinical_notes', '')
@@ -941,7 +947,7 @@ def submit_feedback(diagnosis_id):
     annotation = request.form.get('annotation_json', '')
     if annotation:
         d.annotation_json = annotation
-        ann_file = os.path.join(app.static_folder, 'annotations', f"{diagnosis_id}.json")
+        ann_file = os.path.join(FEEDBACK_DIR, f"{int(d.id)}.json")
         with open(ann_file, 'w') as f:
             ann_data = json.loads(annotation) if annotation else {}
             ann_data.update({
@@ -965,7 +971,7 @@ def trigger_retrain():
 
     def _retrain():
         from training.retrain import retrain_from_feedback
-        result = retrain_from_feedback()
+        result = retrain_from_feedback(annotation_dir=FEEDBACK_DIR)
         if result.get('status') == 'success':
             m = ModelMetrics(
                 version=f"v{datetime.datetime.now().strftime('%Y%m%d_%H%M')}",
@@ -1002,7 +1008,9 @@ def stats():
                     'feedback_count': feedback, 'model_accuracy_feedback': accuracy})
 
 @app.route('/uploads/<filename>')
+@login_required
 def uploaded_file(filename):
+    Diagnosis.query.filter_by(image_path=filename, clinician_id=current_user.id).first_or_404()
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
 
 @app.route('/demo', methods=['GET', 'POST'])
