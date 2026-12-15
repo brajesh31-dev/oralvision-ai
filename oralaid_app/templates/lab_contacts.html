@@ -413,9 +413,10 @@ function displayBotMessage(message, sender) {
             ${isUser ? 'You' : '<i class="fas fa-robot text-white"></i>'}
         </div>
         <div class="message-content">
-            <div class="message-text">${message}</div>
+            <div class="message-text"></div>
         </div>
     `;
+    messageDiv.querySelector('.message-text').textContent = message ?? '';
     
     messagesContainer.appendChild(messageDiv);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
