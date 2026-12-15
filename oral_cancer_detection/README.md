@@ -1,21 +1,12 @@
-# Oral Cancer Detection System
+# Archived OralVision interface
 
-## Quick Start
+This folder retains the early browser interface for local reference. Its old result was a hard-coded placeholder, not an output from a model. The page no longer accepts images, and the old prediction endpoint returns HTTP 410 without performing analysis. Do not deploy this interface or use it for diagnosis.
 
-```bash
-# Install dependencies
-pip3 install -r requirements.txt
+To inspect the static reference locally, use Python 3.11 in a disposable virtual environment:
 
-# Run the application
-python3 run.py
+```sh
+python -m pip install -r requirements.txt
+python run.py
 ```
 
-Then open http://localhost:5001 in your browser.
-
-## Project Structure
-
-- `src/frontend/` - Web interface
-- `src/models/` - ML models
-- `src/training/` - Training scripts
-- `data/` - Dataset storage
-- `models/` - Saved models
+It binds only to [127.0.0.1:5001](http://127.0.0.1:5001/). It does not load a checkpoint, configure a database, or store images. The maintained React and FastAPI research application is separate; see the [root documentation](../README.md) for its supported setup and medical disclaimer.
