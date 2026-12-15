@@ -843,14 +843,12 @@ class EnhancedLIMEVisualization:
             os.makedirs(results_dir, exist_ok=True)
             
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            base_filename = f"{self.image_name}_{timestamp}"
+            base_filename = f"research_summary_{timestamp}"
             
             self.fig2.savefig(os.path.join(results_dir, f"{base_filename}_lime.png"), dpi=300, bbox_inches='tight')
             self.contribution_fig.savefig(os.path.join(results_dir, f"{base_filename}_contributions.png"), dpi=300, bbox_inches='tight')
             
             results = {
-                'image_name': self.image_name,
-                'image_path': self.current_image_path,
                 'timestamp': timestamp,
                 'prediction': {
                     'class': ['Non-Suspicious', 'Suspicious'][self.current_data['predicted_class']],
@@ -860,7 +858,6 @@ class EnhancedLIMEVisualization:
                     'cancer_type': self.current_data['cancer_type'],
                     'risk_level': self.current_data['risk_level']
                 },
-                'metadata': self.image_metadata if self.image_metadata else {},
                 'segments': {
                     'total': len(self.current_data['all_segments']),
                     'positive': [{
@@ -870,7 +867,6 @@ class EnhancedLIMEVisualization:
                         'doctor_status': bool(self.segment_status.get(f'S{i}', tk.BooleanVar(value=False)).get())
                     } for i, (seg_id, imp) in enumerate(self.current_data['positive_segments'])]
                 },
-                'doctor_comments': self.doctor_comments,
                 'brightness_adjust': self.brightness_var.get(),
                 'num_segments': self.segments_var.get()
             }
@@ -881,10 +877,8 @@ class EnhancedLIMEVisualization:
             
             report_path = os.path.join(results_dir, f"{base_filename}_report.txt")
             with open(report_path, 'w') as f:
-                f.write("LIME Analysis Report\n")
+                f.write("Experimental LIME summary; not a diagnosis.\n")
                 f.write("=" * 50 + "\n\n")
-                f.write(f"Image: {self.image_name}\n")
-                f.write(f"Image Path: {self.current_image_path}\n")
                 f.write(f"Prediction: {results['prediction']['class']}\n")
                 f.write(f"Confidence: {results['prediction']['confidence']:.4f}\n")
                 f.write(f"Cancer Type: {results['prediction']['cancer_type']}\n")
@@ -892,14 +886,6 @@ class EnhancedLIMEVisualization:
                 f.write(f"Non-Suspicious Probability: {results['prediction']['non_suspicious_prob']:.4f}\n")
                 f.write(f"Suspicious Probability: {results['prediction']['suspicious_prob']:.4f}\n")
                 f.write(f"Brightness Adjustment: {results['brightness_adjust']:.2f}\n")
-                if self.image_metadata:
-                    f.write("\nMetadata from CSV:\n")
-                    f.write(f"Patient ID: {self.image_metadata.get('patient_id', 'Unknown')}\n")
-                    f.write(f"True Label: {self.image_metadata.get('true_label', 'Unknown')}\n")
-                    f.write(f"Cancer Type: {self.image_metadata.get('cancer_type', 'Unknown')}\n")
-                    f.write(f"Risk Level: {self.image_metadata.get('risk_level', 'Unknown')}\n")
-                f.write("\nDoctor's Comments:\n")
-                f.write(f"{self.doctor_comments}\n\n")
                 f.write("Top Contributing Segments:\n")
                 f.write("-" * 30 + "\n")
                 for seg in results['segments']['positive'][:10]:
