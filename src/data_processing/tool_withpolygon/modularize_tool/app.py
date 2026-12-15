@@ -25,9 +25,9 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 
 # Load model
 @st.cache_resource
-def load_model():
+def load_model(approved_digest):
     state = load_verified_state(
-        CONFIG['MODEL_PATH'], os.environ.get('ORALVISION_ANNOTATION_SHA256'), torch.load,
+        CONFIG['MODEL_PATH'], approved_digest, torch.load,
     )
     model = EnhancedEfficientNetB4(num_classes=CONFIG['NUM_CLASSES'])
     model.load_state_dict(state, strict=True)
@@ -37,7 +37,7 @@ def load_model():
     return model, explainer
 
 try:
-    model, explainer = load_model()
+    model, explainer = load_model(os.environ.get('ORALVISION_ANNOTATION_SHA256'))
 except (OSError, ValueError, RuntimeError):
     st.error("No approved compatible checkpoint is available. Analysis is disabled.")
     st.stop()
