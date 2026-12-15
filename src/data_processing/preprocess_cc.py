@@ -97,7 +97,7 @@ for pid in patient_ids:
     images = list(set(images))
     image_paths_per_patient[pid] = images
     total_images += len(images)
-    print(f"Patient {pid} has {len(images)} unique images")
+    print(f"Group contains {len(images)} unique images")
 
 print(f"Total unique images to process: {total_images}")
 
@@ -117,26 +117,26 @@ total_images_processed = 0
 
 for pid in patient_ids:
     raw_patient_dir = os.path.join(raw_base_dir, f'patient_{pid}')
-    print(f"Processing patient_id: {pid}, Raw directory: {raw_patient_dir}")
+    print("Processing an image group")
     
     # Check if the raw patient directory exists
     if not os.path.exists(raw_patient_dir):
-        print(f"Directory {raw_patient_dir} does not exist, skipping.")
+        print("Input directory missing; skipping group")
         continue
     
     
     all_files = list(Path(raw_patient_dir).glob('*'))
-    print(f"All files in {raw_patient_dir}: {[f.name for f in all_files]}")
+    print(f"Input group contains {len(all_files)} files")
     
     # Get unique images for this patient
     images = image_paths_per_patient.get(pid, [])
-    print(f"Found {len(images)} unique images in {raw_patient_dir}: {[img.name for img in images]}")
+    print(f"Found {len(images)} unique images")
     
     # Get metadata for this patient (use defaults if not in metadata.csv)
     if pid in patient_metadata_dict:
         patient_metadata = patient_metadata_dict[pid]
     else:
-        print(f"Warning: No metadata found for patient {pid}. Using default values.")
+        print("Warning: group metadata is absent; using default values")
         patient_metadata = {
             'Specialist diagnosis': 0,
             'Risk': 0,
@@ -175,10 +175,10 @@ for pid in patient_ids:
             })
             
             total_images_processed += 1
-            print(f"Processed image {img_file.name} for patient {pid} ({total_images_processed}/{total_images} images done)")
+            print(f"Processed {total_images_processed}/{total_images} images")
             
         except Exception as e:
-            print(f"Error processing image {img_file}: {e}")
+            print("An image could not be processed")
             data.append({
                 'image_path': str(img_file),
                 'label': patient_metadata['Specialist diagnosis'],
