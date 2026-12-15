@@ -217,7 +217,10 @@ def current_user(
     if raw_key:
         if not raw_key.startswith(sec.API_KEY_PREFIX) or len(raw_key) != 47:
             raise HTTPException(401, "Invalid API key")
-        query = db.query(ApiKey).filter(ApiKey.revoked.is_(False))
+        sec.rate_limit(request, 120, 60, "apikey-lookup")
+        query = db.query(ApiKey).filter(ApiKey.prefix == raw_key[:12], ApiKey.revoked.is_(False))
+        if not query.first():
+            raise HTTPException(401, "Invalid API key")
         keyed_digest = sec.hash_api_key(raw_key)
         key = query.filter(ApiKey.key_hash == keyed_digest).first()
         legacy = key is None
