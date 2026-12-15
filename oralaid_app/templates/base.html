@@ -1299,10 +1299,11 @@
       wrapper.innerHTML = `
         <div class="d-flex align-items-center gap-3">
           <i class="ti ti-${type === 'danger' ? 'alert-triangle' : (type === 'success' ? 'circle-check' : 'info-circle')}" style="font-size:1.4rem"></i>
-          <div>${message}</div>
+          <div class="toast-message"></div>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       `;
+      wrapper.querySelector('.toast-message').textContent = message ?? '';
       document.body.appendChild(wrapper);
       setTimeout(() => {
         wrapper.classList.add('toast-exit');
