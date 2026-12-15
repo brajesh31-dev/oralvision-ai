@@ -579,9 +579,6 @@ Prevention Strategies:
     
     def generate_html_report(self):
         """Generate HTML report"""
-        patient_name = self.patient_name.get() or "Unknown"
-        patient_age = self.patient_age.get() or "Unknown"
-        patient_gender = self.patient_gender.get() or "Unknown"
         
         results = self.current_results
         
@@ -604,21 +601,17 @@ Prevention Strategies:
         <body>
             <div class="header">
                 <h1>OralAID Analysis Report</h1>
-                <p>AI-Powered Oral Cancer Detection System</p>
+                <p>Experimental research summary. Not a diagnosis.</p>
             </div>
             
             <div class="section">
-                <h2>Patient Information</h2>
-                <p><strong>Name:</strong> {patient_name}</p>
-                <p><strong>Age:</strong> {patient_age}</p>
-                <p><strong>Gender:</strong> {patient_gender}</p>
                 <p><strong>Analysis Date:</strong> {results['timestamp']}</p>
             </div>
             
             <div class="section">
                 <h2>AI Analysis Results</h2>
                 <p><strong>Prediction:</strong> {results['risk_info']['category']}</p>
-                <p><strong>Diagnosis:</strong> {results['prediction'].replace('_', ' ').title()}</p>
+                <p><strong>Model label:</strong> {results['prediction'].replace('_', ' ').title()}</p>
                 <p><strong>Confidence:</strong> {results['confidence']*100:.1f}%</p>
                 <p><strong>Risk Level:</strong> 
                     <span class="risk-{results['risk_info']['risk'].lower().replace('-', '')}">{results['risk_info']['risk']}</span>
@@ -630,8 +623,8 @@ Prevention Strategies:
             </div>
             
             <div class="section">
-                <h2>Clinical Recommendations</h2>
-                <pre>{self.get_recommendations(results['risk_info']['risk'])}</pre>
+                <h2>Scope</h2>
+                <p>Model labels and scores are experimental and are not clinical recommendations.</p>
             </div>
             
             <div class="section">
