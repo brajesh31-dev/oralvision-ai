@@ -30,9 +30,10 @@ from typing import List
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, func, text
 from sqlalchemy.exc import SQLAlchemyError
@@ -1046,30 +1047,36 @@ def admin_overview(_: User = Depends(admin_user), db: Session = Depends(get_db))
 # ── files & frontend ───────────────────────────────────────────────────────
 
 
+_private_results = StaticFiles(directory=RESULT_DIR, follow_symlink=False)
+
+
 @app.get("/files/{name}")
-def get_file(name: str, exp: int = 0, sig: str = ""):
+async def get_file(request: Request, name: str, exp: int = 0, sig: str = ""):
     if "/" in name or "\\" in name or ".." in name:
         raise HTTPException(400, "Bad file name")
     if not sec.verify_file(name, exp, sig):
         raise HTTPException(403, "Link expired")
-    path = RESULT_DIR / name
-    if not path.is_file():
-        raise HTTPException(404, "Not found")
-    return FileResponse(path, headers={"Cache-Control": "private, max-age=3600"})
+    response = await _private_results.get_response(name, request.scope)
+    response.headers["Cache-Control"] = "private, max-age=3600"
+    return response
 
 
 FRONTEND_DIST = Path(os.environ.get("ORALAID_FRONTEND_DIST", APP_DIR.parent / "frontend" / "dist"))
 if (FRONTEND_DIST / "index.html").exists() and os.environ.get("ORALAID_SERVE_FRONTEND", "1") == "1":
     app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+    _spa_files = StaticFiles(directory=FRONTEND_DIST, follow_symlink=False)
 
     @app.get("/{full_path:path}", include_in_schema=False)
-    def spa(full_path: str):
+    async def spa(request: Request, full_path: str):
         if full_path.startswith(("api/", "files/")):
             return JSONResponse({"detail": "Not Found"}, status_code=404)
-        candidate = (FRONTEND_DIST / full_path).resolve()
-        if full_path and candidate.is_file() and FRONTEND_DIST.resolve() in candidate.parents:
-            return FileResponse(candidate)
-        return FileResponse(FRONTEND_DIST / "index.html")
+        if full_path:
+            try:
+                return await _spa_files.get_response(full_path, request.scope)
+            except StarletteHTTPException as exc:
+                if exc.status_code != 404:
+                    raise
+        return await _spa_files.get_response("index.html", request.scope)
 
 
 if __name__ == "__main__":
