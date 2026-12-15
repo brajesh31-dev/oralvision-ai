@@ -11,7 +11,6 @@ warnings.filterwarnings("ignore")
 pd.options.display.max_rows = 1000
 pd.options.display.max_columns = 1000
 
-print("Current working directory:", os.getcwd())
 
 try:
     df = pd.read_csv('C:/Users/a/Desktop/oral-cancer-detection/data/metadata.csv')
@@ -20,7 +19,6 @@ except FileNotFoundError:
     df = pd.DataFrame()
 
 print(f"Initial number of rows in df: {len(df)}")
-print("Columns in df:", df.columns.tolist())
 
 if not df.empty:
     df.dropna(subset=['Risk', 'Specialist diagnosis'], inplace=True)
@@ -30,7 +28,6 @@ if not df.empty:
 
     # Process FLW username: Extract the number (e.g., "FLW 123" -> 123)
     df['patient_id'] = df['FLW username'].apply(lambda x: int(str(x).split()[1]))
-    print("Unique patient IDs in metadata.csv:", sorted(df['patient_id'].unique()))
 
     # Remove rows where both Risk and Specialist diagnosis are 0
     df = df[(df['Risk'] != 0) | (df['Specialist diagnosis'] != 0)]
@@ -39,23 +36,18 @@ if not df.empty:
     # Map tobacco/alcohol use: 'never'->0, 'past'->1, 'current'->2
     use_map = {'never': 0, 'past': 1, 'current': 2}
     for col in ['Cigarette/Bidi', 'Smokeless tobacco', 'Areca nut', 'Alcohol']:
-        print(f"Unique values in {col}:", df[col].unique())
         df[col] = df[col].astype(str).str.lower().map(use_map).fillna(0)
 
     # Encode gender: 'male'->1, 'female'->0
-    print("Unique values in Gender:", df['Gender'].unique())
     df['Gender'] = df['Gender'].astype(str).str.lower().map({'male': 1, 'female': 0})
 
     # Encode study setting: 'hospital'->1, 'primary care'->0
-    print("Unique values in Study setting:", df['Study setting'].unique())
     df['Study setting'] = df['Study setting'].astype(str).str.lower().map({'hospital': 1, 'primary care': 0})
 
     # Encode Risk: 'low risk'->0, 'high risk'->1
-    print("Unique values in Risk:", df['Risk'].unique())
     df['Risk'] = df['Risk'].astype(str).str.lower().map({'low risk': 0, 'high risk': 1})
 
     # Encode Specialist diagnosis: 'non suspicious'->0, 'suspicious'->1
-    print("Unique values in Specialist diagnosis:", df['Specialist diagnosis'].unique())
     df['Specialist diagnosis'] = df['Specialist diagnosis'].astype(str).str.lower().map({
         'non suspicious': 0,
         'non-suspicious': 0,
@@ -63,9 +55,7 @@ if not df.empty:
     })
 
     # Encode 'yes' -> 1 and 'no' -> 0
-    print("Unique values in Able to open mouth:", df['Able to open mouth'].unique())
     df['Able to open mouth'] = df['Able to open mouth'].astype(str).str.lower().map({'yes': 1, 'no': 0}).fillna(0)
-    print("Unique values in Lesion/patch:", df['Lesion/patch'].unique())
     df['Lesion/patch'] = df['Lesion/patch'].astype(str).str.lower().map({'yes': 1, 'no': 0}).fillna(0)
 
 # Create a dictionary of patient metadata for quick lookup
@@ -78,7 +68,6 @@ if not df.empty:
 raw_base_dir = 'C:/Users/a/Desktop/oral-cancer-detection/data/raw'
 all_patient_dirs = [d for d in os.listdir(raw_base_dir) if os.path.isdir(os.path.join(raw_base_dir, d)) and d.startswith('patient_')]
 patient_ids = sorted([int(d.split('_')[1]) for d in all_patient_dirs])
-print(f"All patient IDs found in raw directory: {patient_ids}")
 
 # Calculate total unique images across all patient directories
 total_images = 0
@@ -196,9 +185,7 @@ for pid in patient_ids:
 
 processed_df = pd.DataFrame(data)
 print("Processed DataFrame shape:", processed_df.shape)
-print(processed_df.head())
 
 csv_path = 'C:/Users/a/Desktop/oral-cancer-detection/data/processed_labels.csv'
 processed_df.to_csv(csv_path, index=False)
 
-print(f"Preprocessing complete. Processed data saved to '{csv_path}'.")
