@@ -799,9 +799,9 @@ def diagnose():
                     'risk_level': risk_info['risk']
                 })
 
-            except Exception as e:
-                print(f"Error processing image {file.filename}: {e}")
-                results.append({'error': str(e), 'filename': file.filename})
+            except Exception:
+                app.logger.warning("An image could not be processed in the legacy workflow")
+                results.append({'error': 'Image could not be processed.'})
 
         return jsonify({'results': results, 'diagnosis_id': results[0].get('diagnosis_id') if results else None})
 
