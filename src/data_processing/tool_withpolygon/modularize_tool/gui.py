@@ -11,6 +11,7 @@ import json
 from datetime import datetime
 import logging
 import scipy.ndimage as ndimage
+from checkpoint import load_verified_state
 from config import CONFIG
 from models import EnhancedEfficientNetB4
 from gradcam import GradCAM
@@ -184,19 +185,20 @@ class EnhancedLIMEGradCAMVisualization:
             if not os.path.exists(CONFIG['MODEL_PATH']):
                 self.status_var.set("Model file not found!")
                 return
-            self.model = EnhancedEfficientNetB4(num_classes=CONFIG['NUM_CLASSES'])
-            checkpoint = torch.load(CONFIG['MODEL_PATH'], map_location=CONFIG['DEVICE'], weights_only=False)
-            if 'model_state_dict' in checkpoint:
-                self.model.load_state_dict(checkpoint['model_state_dict'])
-            else:
-                self.model.load_state_dict(checkpoint)
+            state = load_verified_state(
+                CONFIG['MODEL_PATH'], os.environ.get('ORALVISION_ANNOTATION_SHA256'), torch.load,
+            )
+            model = EnhancedEfficientNetB4(num_classes=CONFIG['NUM_CLASSES'])
+            model.load_state_dict(state, strict=True)
+            self.model = model
             self.model = self.model.to(CONFIG['DEVICE'])
             self.model.eval()
             self.explainer = LIMEExplainer(self.model, CONFIG['DEVICE'])
             self.status_var.set("Model loaded successfully!")
-        except Exception as e:
-            self.status_var.set(f"Error loading model: {str(e)}")
-            messagebox.showerror("Error", f"Failed to load model: {str(e)}")
+        except Exception:
+            self.model = None
+            self.status_var.set("Analysis disabled: no approved compatible checkpoint.")
+            messagebox.showerror("Checkpoint unavailable", "Analysis is disabled.")
 
     def load_image(self):
         if not self.model:
