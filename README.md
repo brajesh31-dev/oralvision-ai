@@ -10,7 +10,14 @@
 
 **[Visit the live project website](https://brajesh31-dev.github.io/oralvision-ai/)** · **[Download v1.0.0-rc.1](https://github.com/brajesh31-dev/oralvision-ai/releases/tag/v1.0.0-rc.1)**
 
-[Research workflow](#research-workflow) · [Run locally](#run-locally) · [Checkpoint setup](#checkpoint-setup) · [API](#api) · [Verification](#verification) · [Deployment](#deployment)
+## 🧭 Contents
+
+1. [Research workflow](#research-workflow) and [model evidence](#model-evidence)
+2. [Architecture and project layout](#architecture)
+3. [Local research setup](#run-locally) and [checkpoint setup](#checkpoint-setup)
+4. [API](#api) and [verification](#verification)
+5. [Deployment and existing prerelease](#deployment)
+6. [Project maintenance](#project-maintenance)
 
 OralVision AI is an explainable AI research platform for intraoral images. It combines image quality checks, experimental model scores, visual explanations, and structured case review.
 
@@ -55,6 +62,7 @@ flowchart LR
 | [oralaid_app/inference/](oralaid_app/inference/) | Image preprocessing, checkpoint verification, inference, explanation, and evaluation |
 | [deploy/](deploy/) | Docker, Compose, PostgreSQL, and Caddy configuration |
 | [src/](src/) and [tool/](tool/) | Historical training, preprocessing, and annotation scripts |
+| [oral_cancer_detection/](oral_cancer_detection/README.md) | Archived local reference; no image uploads, model loading, or predictions |
 
 See the [architecture and API guide](docs/architecture.md) for deployment details and the research archive inventory.
 
