@@ -13,6 +13,7 @@ import io
 from streamlit_drawable_canvas import st_canvas
 from zipfile import ZipFile
 from config import CONFIG, CANCER_TYPES
+from checkpoint import load_verified_state
 from models import EnhancedEfficientNetB4
 from gradcam import GradCAM
 from lime_explainer import LIMEExplainer
@@ -25,18 +26,21 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(
 # Load model
 @st.cache_resource
 def load_model():
+    state = load_verified_state(
+        CONFIG['MODEL_PATH'], os.environ.get('ORALVISION_ANNOTATION_SHA256'), torch.load,
+    )
     model = EnhancedEfficientNetB4(num_classes=CONFIG['NUM_CLASSES'])
-    checkpoint = torch.load(CONFIG['MODEL_PATH'], map_location=CONFIG['DEVICE'], weights_only=False)
-    if 'model_state_dict' in checkpoint:
-        model.load_state_dict(checkpoint['model_state_dict'])
-    else:
-        model.load_state_dict(checkpoint)
+    model.load_state_dict(state, strict=True)
     model = model.to(CONFIG['DEVICE'])
     model.eval()
     explainer = LIMEExplainer(model, CONFIG['DEVICE'])
     return model, explainer
 
-model, explainer = load_model()
+try:
+    model, explainer = load_model()
+except (OSError, ValueError, RuntimeError):
+    st.error("No approved compatible checkpoint is available. Analysis is disabled.")
+    st.stop()
 
 # Streamlit app
 st.title("Oral Cancer Detection Tool")
