@@ -56,6 +56,9 @@ jobs:
           python -m venv "$RUNNER_TEMP/oral-archive"
           "$RUNNER_TEMP/oral-archive/bin/python" -m pip install --only-binary=:all: -r requirements.txt
           "$RUNNER_TEMP/oral-archive/bin/python" -m unittest test_archive.py
+      - name: Verify the local annotation checkpoint boundary with a mock loader
+        working-directory: src/data_processing/tool_withpolygon/modularize_tool
+        run: python -m unittest test_checkpoint.py
   secrets:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
