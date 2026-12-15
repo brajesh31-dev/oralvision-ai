@@ -21,6 +21,6 @@ python-dotenv==1.2.4
 anthropic==1.14.0
 qrcode==8.2
 weasyprint==70.0
-SQLAlchemy==2.0.55
+SQLAlchemy==2.1.10
 psycopg2-binary==2.9.13
 timm==1.0.32

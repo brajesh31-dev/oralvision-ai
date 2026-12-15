@@ -13,7 +13,7 @@ fastapi==0.143.3
 uvicorn[standard]==0.54.0
 python-multipart==0.0.32
 pydantic[email]==2.14.1
-SQLAlchemy==2.0.55
+SQLAlchemy==2.1.10
 psycopg2-binary==2.9.13
 PyJWT==2.15.1
 passlib[bcrypt]==1.7.4
