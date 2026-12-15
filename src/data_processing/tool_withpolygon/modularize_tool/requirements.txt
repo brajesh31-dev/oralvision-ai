@@ -1,11 +1,12 @@
-streamlit==1.24.0
-streamlit-drawable-canvas==0.9.2
-torch==2.3.1
-torchvision==0.18.1
-numpy==1.24.4
-opencv-python==4.10.0.84
-pillow==9.5.0
-matplotlib==3.7.5
-scipy==1.14.1
+# Local annotation toolkit; Python 3.11. Use official CPU wheels for the torch pair.
+streamlit==1.68.0
+streamlit-drawable-canvas==0.13.0
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.4.6
+opencv-python-headless==4.14.0.94
+Pillow==13.0.0
+matplotlib==3.11.2
+scipy==1.17.1
 lime==0.2.0.1
-scikit-image==0.24.0
+scikit-image==0.26.0
