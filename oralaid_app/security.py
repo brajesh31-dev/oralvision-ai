@@ -89,7 +89,7 @@ def new_api_key():
 
 def hash_api_key(raw: str) -> str:
     message = ("oralvision-key:v1:" + raw).encode()
-    return "h1:" + hmac.new(SECRET_KEY.encode(), message, hashlib.sha256).hexdigest()
+    return "h1:" + hmac.digest(SECRET_KEY.encode(), message, "sha256").hex()
 
 
 def legacy_api_key_digest(raw: str) -> str:
