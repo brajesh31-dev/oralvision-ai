@@ -298,15 +298,19 @@ def ensure_database_schema():
                 db.session.execute(db.text(f'ALTER TABLE diagnosis ADD COLUMN {column_name} {column_type}'))
         db.session.commit()
 
-    if not User.query.filter_by(username='admin').first():
-        db.session.add(User(
-            username='admin',
-            email='admin@oralaid.com',
-            password_hash=generate_password_hash('admin123'),
-            role='admin',
-            full_name='System Administrator',
-        ))
-        db.session.commit()
+    admin_password = os.environ.get('ORALAID_LEGACY_ADMIN_PASSWORD')
+    if admin_password:
+        if len(admin_password) < 16 or admin_password.isalpha() or admin_password.isdigit():
+            raise RuntimeError("Legacy admin bootstrap requires a unique password of at least 16 characters.")
+        if not User.query.filter_by(username='admin').first():
+            db.session.add(User(
+                username='admin',
+                email='legacy-admin@example.invalid',
+                password_hash=generate_password_hash(admin_password),
+                role='admin',
+                full_name='Local Research Administrator',
+            ))
+            db.session.commit()
 
     existing_counts = {
         row.patient_id: row.visit_count
@@ -1479,15 +1483,5 @@ def prometheus_metrics():
 
 if __name__ == '__main__':
     with app.app_context():
-        db.create_all()
         validate_license()
-        if not User.query.filter_by(username='admin').first():
-            db.session.add(User(
-                username='admin', email='admin@oralaid.com',
-                password_hash=generate_password_hash('admin123'),
-                role='admin', full_name='System Administrator',
-            ))
-            db.session.commit()
-            print('✅ Admin user created (admin/admin123)')
-    print('🚀 OralAID running on http://0.0.0.0:5000')
-    app.run(debug=False, host='0.0.0.0', port=5000)
+    app.run(debug=False, host='127.0.0.1', port=5000)
