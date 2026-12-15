@@ -215,12 +215,21 @@ def current_user(
     """Accepts a session JWT (web app) or an API key (integrations)."""
     raw_key = x_api_key or (creds.credentials if creds and creds.credentials.startswith(sec.API_KEY_PREFIX) else None)
     if raw_key:
-        key = db.query(ApiKey).filter(ApiKey.key_hash == sec.hash_api_key(raw_key), ApiKey.revoked.is_(False)).first()
+        if not raw_key.startswith(sec.API_KEY_PREFIX) or len(raw_key) != 47:
+            raise HTTPException(401, "Invalid API key")
+        query = db.query(ApiKey).filter(ApiKey.revoked.is_(False))
+        keyed_digest = sec.hash_api_key(raw_key)
+        key = query.filter(ApiKey.key_hash == keyed_digest).first()
+        legacy = key is None
+        if legacy:
+            key = query.filter(ApiKey.key_hash == sec.legacy_api_key_digest(raw_key)).first()
         if not key:
             raise HTTPException(401, "Invalid API key")
+        sec.rate_limit(request, 120, 60, "apikey", key=str(key.id))
+        if legacy and sec.HAS_PERSISTENT_SECRET:
+            key.key_hash = keyed_digest
         key.last_used_at = datetime.utcnow()
         db.commit()
-        sec.rate_limit(request, 120, 60, "apikey", key=str(key.id))
         return db.get(User, key.user_id)
     if not creds:
         raise HTTPException(401, "Not authenticated")
@@ -622,6 +631,8 @@ def list_keys(user: User = Depends(current_user), db: Session = Depends(get_db))
 
 @app.post("/api/keys", status_code=201)
 def create_key(body: ApiKeyIn, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if not sec.HAS_PERSISTENT_SECRET:
+        raise HTTPException(503, "Configure a persistent service secret before issuing API keys.")
     if db.query(ApiKey).filter(ApiKey.user_id == user.id, ApiKey.revoked.is_(False)).count() >= 10:
         raise HTTPException(400, "Revoke an existing key before creating another (limit 10).")
     raw, prefix, digest = sec.new_api_key()
