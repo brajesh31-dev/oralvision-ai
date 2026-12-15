@@ -1,14 +1,7 @@
 #!/usr/bin/env python3
-import sys
-import os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'src', 'frontend'))
-from app import app
+"""Serve the archived interface on loopback for local reference."""
+from src.frontend.app import app
 
-if __name__ == '__main__':
-    print('='*50)
-    print('Oral Cancer Detection System')
-    print('='*50)
-    print('Server starting at http://localhost:5001')
-    print('Press Ctrl+C to stop')
-    print('='*50)
-    app.run(debug=True, host='0.0.0.0', port=5001)
+
+if __name__ == "__main__":
+    app.run(debug=False, host="127.0.0.1", port=5001)
