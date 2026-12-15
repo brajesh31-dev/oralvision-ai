@@ -220,7 +220,7 @@ def test_signed_result_serves_only_intended_synthetic_file(client, oral_jpeg):
         response = client.get(sign_file(name))
         assert response.status_code == 200
         assert response.content == oral_jpeg
-        assert response.headers["cache-control"] == "private, max-age=3600"
+        assert response.headers["cache-control"] == "no-store"
         assert client.get(f"/files/{name}").status_code == 403
     finally:
         result.unlink(missing_ok=True)
