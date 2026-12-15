@@ -220,8 +220,7 @@ class ImageAnnotationTool:
         directory = os.path.dirname(image_path)
         base_name = os.path.splitext(os.path.basename(image_path))[0]
         self.json_file_path = os.path.join(directory, f"{base_name}_annotations.json")
-        print(f"JSON file path set to: {self.json_file_path}")  # Debug
-        self.status_var.set(f"JSON will be saved to: {self.json_file_path}")
+        self.status_var.set("Annotation output is ready in the selected local workspace.")
     
     def load_annotations(self):
         if self.json_file_path and os.path.exists(self.json_file_path):
