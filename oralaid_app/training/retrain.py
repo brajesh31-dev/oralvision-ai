@@ -17,20 +17,24 @@ from models.classifier import OralCancerClassifier, CLASS_NAMES, load_classifier
 from training.train import OralCancerDataset, TRAIN_TRANSFORM, VAL_TRANSFORM, Trainer
 
 
-ANNOTATION_DIR = os.path.join(os.path.dirname(__file__), '..', 'static', 'annotations')
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), '..', 'uploads')
 MODEL_PATH = os.path.join(os.path.dirname(__file__), '..', '..', 'models', 'efficientnet_classifier.pth')
 
 
-def load_feedback_annotations():
+def load_feedback_annotations(annotation_dir):
     """Load all doctor feedback JSON files and build a DataFrame"""
     records = []
-    for json_file in glob.glob(os.path.join(ANNOTATION_DIR, '*.json')):
+    for json_file in glob.glob(os.path.join(annotation_dir, '*.json')):
         with open(json_file) as f:
             data = json.load(f)
 
-        image_path = os.path.join(UPLOAD_DIR, data.get('image_filename', ''))
-        if not os.path.exists(image_path):
+        image_name = data.get('image_filename')
+        if not isinstance(image_name, str) or not image_name or image_name != os.path.basename(image_name):
+            continue
+        image_path = os.path.realpath(os.path.join(UPLOAD_DIR, image_name))
+        if os.path.commonpath([os.path.realpath(UPLOAD_DIR), image_path]) != os.path.realpath(UPLOAD_DIR):
+            continue
+        if not os.path.isfile(image_path):
             continue
 
         corrected_label = data.get('corrected_label') or data.get('ai_prediction', 'Normal')
@@ -47,9 +51,11 @@ def load_feedback_annotations():
     return pd.DataFrame(records)
 
 
-def retrain_from_feedback(epochs=10, lr=5e-5):
+def retrain_from_feedback(epochs=10, lr=5e-5, *, annotation_dir=None):
+    if annotation_dir is None:
+        return {'status': 'skipped', 'reason': 'no_private_annotation_directory'}
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    df = load_feedback_annotations()
+    df = load_feedback_annotations(annotation_dir)
 
     if len(df) < 4:
         print(f"⚠️  Only {len(df)} feedback samples — need at least 4 to retrain")
