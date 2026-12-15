@@ -224,3 +224,32 @@ def test_signed_result_serves_only_intended_synthetic_file(client, oral_jpeg):
         assert client.get(f"/files/{name}").status_code == 403
     finally:
         result.unlink(missing_ok=True)
+
+
+def test_authenticated_legacy_key_upgrades_without_changing_the_token(client, auth):
+    from app_fastapi import ApiKey, SessionLocal
+    from security import hash_api_key, legacy_api_key_digest
+
+    response = client.post("/api/keys", headers=auth, json={"name": "Fictional compatibility fixture"})
+    assert response.status_code == 201
+    created = response.json()
+    raw = created["key"]
+    with SessionLocal() as db:
+        key = db.get(ApiKey, created["id"])
+        assert key.key_hash == hash_api_key(raw)
+        assert raw not in key.key_hash
+        key.key_hash = legacy_api_key_digest(raw)
+        db.commit()
+    assert client.get("/api/cases", headers={"X-API-Key": raw}).status_code == 200
+    with SessionLocal() as db:
+        assert db.get(ApiKey, created["id"]).key_hash == hash_api_key(raw)
+    assert client.get("/api/cases", headers={"X-API-Key": raw}).status_code == 200
+
+
+def test_key_creation_requires_persistent_secret(client, auth, monkeypatch):
+    import security
+
+    monkeypatch.setattr(security, "HAS_PERSISTENT_SECRET", False)
+    response = client.post("/api/keys", headers=auth, json={"name": "Fictional fixture"})
+    assert response.status_code == 503
+    assert "key" not in response.json()
