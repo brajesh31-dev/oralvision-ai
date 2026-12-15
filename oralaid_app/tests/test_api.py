@@ -205,3 +205,22 @@ def test_annotations_saved_validated_and_editable(client, auth, oral_jpeg):
     edit = [{"index": 0, "shapes": [{"type": "rect", "label": "Tongue (tip)", "points": [[0.2, 0.2], [0.3, 0.3]]}]}]
     r = client.put(f"/api/cases/{case['id']}/annotations", headers=auth, json={"annotations": edit})
     assert r.status_code == 200 and r.json()["images"][0]["annotations"][0]["label"] == "Tongue (tip)"
+
+
+def test_signed_result_serves_only_intended_synthetic_file(client, oral_jpeg):
+    import uuid
+
+    from app_fastapi import RESULT_DIR
+    from security import sign_file
+
+    name = f"fixture_{uuid.uuid4().hex}.jpg"
+    result = RESULT_DIR / name
+    result.write_bytes(oral_jpeg)
+    try:
+        response = client.get(sign_file(name))
+        assert response.status_code == 200
+        assert response.content == oral_jpeg
+        assert response.headers["cache-control"] == "private, max-age=3600"
+        assert client.get(f"/files/{name}").status_code == 403
+    finally:
+        result.unlink(missing_ok=True)
