@@ -188,4 +188,3 @@ print("Processed DataFrame shape:", processed_df.shape)
 
 csv_path = 'C:/Users/a/Desktop/oral-cancer-detection/data/processed_labels.csv'
 processed_df.to_csv(csv_path, index=False)
-
