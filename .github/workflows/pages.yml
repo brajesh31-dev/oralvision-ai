@@ -63,5 +63,5 @@ jobs:
           done
           echo "::error::The uploaded Pages artifact did not become visible."
           exit 1
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deploy
